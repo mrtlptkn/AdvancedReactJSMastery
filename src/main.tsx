@@ -10,7 +10,6 @@ import '@fontsource/roboto/400.css';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme/theme.ts';
-import PostCardExample from './pages/index/atomic-design.page.tsx';
 
 const router = createBrowserRouter([mainRoutes]);
 
@@ -20,10 +19,8 @@ createRoot(document.getElementById('root')!).render(
 			<CartProvider>
 				<ThemeProvider theme={theme}>
 					<CssBaseline />
-					<RouterProvider router={router} />
-
 					{/* sayfa olarak sayfa içlerinde componentlerde dahil olmak üzere, bütün pagler ve diğer alt componentler hepsi cartprovider üzerindeki state alabilirler */}
-					<PostCardExample />
+					<RouterProvider router={router} />
 				</ThemeProvider>
 			</CartProvider>
 		</AuthProvider>
