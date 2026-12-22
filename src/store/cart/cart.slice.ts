@@ -18,11 +18,11 @@ const cartSlice = createSlice({
 				name: string;
 				quantity: number;
 				price: number;
-			}>
+			}>,
 		) => {
 			// aynı üründen eklenirse quantity artırılır, yoksa yeni item olarak eklenir.
 			const existingItem = state.items.find(
-				(item) => item.productId === action.payload.productId
+				(item) => item.productId === action.payload.productId,
 			);
 			if (existingItem) {
 				// mevcut ürünün quantity sini artırma
@@ -33,18 +33,23 @@ const cartSlice = createSlice({
 			}
 			// toplam fiyatı güncelleme
 			state.total += action.payload.price * action.payload.quantity;
+
+			// burada state referansını güncellemek ile uğraşmıyoruz.
+			// return {...state} bir kod yazmaya gerek yok. Redux bunu bizim için otomatik yönetir.
+			// State değiştiğinde render alma sorunu oluşması gibi geliştirme kaynaklı bir tehlikemizde yok
 		},
 		removeItem: (
 			state: CartState,
-			action: PayloadAction<{ productId: number }>
+			action: PayloadAction<{ productId: number }>,
 		) => {
 			const itemIndex = state.items.findIndex(
-				(item) => item.productId === action.payload.productId
+				(item) => item.productId === action.payload.productId,
 			);
 			if (itemIndex !== -1) {
 				const item = state.items[itemIndex];
 				state.total -= item.price * item.quantity;
 				state.items.splice(itemIndex, 1);
+				// context api da burasını filter function ile yapmıştır.
 			}
 		},
 		clearCart: (state: CartState) => {

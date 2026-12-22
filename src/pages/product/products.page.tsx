@@ -20,9 +20,13 @@ import { ModuleShell } from '../../ui/templates';
 const ProductsPage = () => {
 	// component üzerinden state değiştirecek olan bir action tetiklememiz gerekiyor.
 	// useContext hook ile context listener görevi görür.
+	// CONTEXT API
 	const { cart, addItem } = useContext(CartContext) as CartContextType;
-	const dispatch = useDispatch<AppDispatch>();
-	const productState = useSelector(
+
+	// REDUX SAMPLE
+	const dispatch = useDispatch<AppDispatch>(); // state değiştirmek için useDispatch Hook kullan.
+	
+	const productState = useSelector( // değişen state storedan erişmek için ise useSelector hook kullan
 		(rootState: RootState) => rootState.productState,
 	);
 	const navigate = useNavigate();
