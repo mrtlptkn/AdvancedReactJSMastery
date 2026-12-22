@@ -20,7 +20,7 @@ import { ModuleShell } from '../../ui/templates';
 const ProductsPage = () => {
 	// component üzerinden state değiştirecek olan bir action tetiklememiz gerekiyor.
 	// useContext hook ile context listener görevi görür.
-	const { addItem } = useContext(CartContext) as CartContextType;
+	const { cart, addItem } = useContext(CartContext) as CartContextType;
 	const dispatch = useDispatch<AppDispatch>();
 	const productState = useSelector(
 		(rootState: RootState) => rootState.productState,
@@ -145,6 +145,9 @@ const ProductsPage = () => {
 			techniques={['Redux Toolkit Thunk', 'Context API']}
 			actions={cartNavActions}
 		>
+			<p>Cart Total: {cart.total}</p>
+			<p>Cart Items Length : {cart.items.length}</p>
+
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 				{productState.data.map((product) => (
 					<Card key={product.ProductID}>

@@ -30,10 +30,17 @@ bu durumda state güncelleyecek functionda state de useContext hook ile çağır
 Diğer Gözlem: Eğer Context API ile çalışırken Reduxdaki gibi tek bir provider yapsaydık bu durumda, provider içinde tanımlı olan statelerden herhangi biri değiştiriğinde bu stateleri useContext ile çağıran ne kadar component varsa ilgili state değerini ekranda göstermese bile render olacaktı. Fakat Redux useSelector mantığı ile sadece ilgili state bağlandığından bu gereksiz render durumu tek bir Provider tanımı ile bile mümkün değil. Sırf bu sebeplerin yönetiminin zorluğundan dolayı 1.Eğer Context API kullanılacaksa herbir context ayrılmalı ve kompleks state yönetimlerinde Redux ContextAPı yerine tercih edilmelidir.
 */
 
-type CartItem = CartState['items'][number];
-
 type CartAction =
-	| { type: 'ADD_ITEM'; payload: CartItem }
+	| {
+			type: 'ADD_ITEM'; // action tipi
+			payload: {
+				// taşınacak değer
+				name: string;
+				productId: number;
+				price: number;
+				quantity: number;
+			};
+	  }
 	| { type: 'REMOVE_ITEM'; payload: { productId: number } }
 	| { type: 'CLEAR_CART' };
 
@@ -42,24 +49,28 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
 	switch (action.type) {
 		case 'ADD_ITEM': {
-			const { productId, price, quantity } = action.payload;
+			// const { name, productId, price, quantity } = action.payload;
 			const existingItem = state.items.find(
-				(item) => item.productId === productId,
+				(item) => item.productId === action.payload.productId,
 			);
 
-			// aynı üründen eklenirse quantity artırılır, yoksa yeni item olarak eklenir.
-			const items = existingItem
-				? state.items.map((item) =>
-						item.productId === productId
-							? { ...item, quantity: item.quantity + quantity }
-							: item,
-					)
-				: [...state.items, action.payload];
+			if (existingItem) {
+				state.items.forEach((item) => {
+					if (item.productId == action.payload.productId) {
+						item.quantity += 1;
+					}
+				});
+			} else {
+				state.items.push(action.payload);
+			}
 
-			return {
-				items,
-				total: state.total + price * quantity,
-			};
+			state.total =
+				state.total + action.payload.price * action.payload.quantity;
+
+			// Test sonucunda  -> state değerini return state olarak gönderidiğimiz zaman state değiştirdiğimiz ekranda state referansı değişmediği için component render almadı ve son güncel değerin değişimini ancak componentten çıkıp component tekrar render alınca gördük
+			// ama anlık değişimin componente yansıması ve componentin render almaya zorlamak için {... state} şeklinde yazmamız gerektiğini gördük.
+
+			return { ...state };
 		}
 		case 'REMOVE_ITEM': {
 			const itemToRemove = state.items.find(
@@ -67,19 +78,23 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 			);
 			if (!itemToRemove) return state;
 
-			return {
-				items: state.items.filter(
-					(item) => item.productId !== action.payload.productId,
-				),
-				total: state.total - itemToRemove.price * itemToRemove.quantity,
-			};
+			state.items = state.items.filter(
+				(item) => item.productId !== action.payload.productId,
+			);
+			state.total = state.total - itemToRemove.price * itemToRemove.quantity;
+
+			return { ...state };
 		}
 		case 'CLEAR_CART':
-			return { items: [], total: 0 };
+			return { items: [], total: 0 }; // {} yeniden referans vereceği için state güncellenmesi ve componentin render edilmesi sağlanır.
 		default:
-			return state;
+			return state; // bunlar dışında state referansını değiştirme olduğu gibi tut.
 	}
 }
+
+
+// useReducer -> compleks local state yönetiminde kullandığımız genel olarak 3 veya daha fazla case göre state güncelleme durumlarında yararlandığımı react bir hook. State güncelleme hook.
+// normal kullanım useState kullanırız.
 
 // Cart State güncelleme işlemlerini provider ile yapıyoruz.
 const CartProvider = ({ children }: { children: React.ReactNode }) => {
@@ -87,7 +102,12 @@ const CartProvider = ({ children }: { children: React.ReactNode }) => {
 	const [cart, dispatch] = useReducer(cartReducer, initialCartState);
 
 	// sepete ürün ekleme işlevi -> dispatch ile reducer'a bir action gönderiyoruz
-	const addItem = (item: CartItem) => {
+	const addItem = (item: {
+		name: string;
+		productId: number;
+		price: number;
+		quantity: number;
+	}) => {
 		dispatch({ type: 'ADD_ITEM', payload: item });
 	};
 
