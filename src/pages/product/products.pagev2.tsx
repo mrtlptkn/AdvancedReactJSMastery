@@ -19,7 +19,7 @@ const ProductsV2Page = () => {
 	// Bu sayede sayfa yenilense veya link paylaşılsa bile arama sonucu URL üzerinden korunur.
 	const [searchParams, setSearchParams] = useSearchParams();
 	const [searchText, setSearchText] = useState<string>(
-		searchParams.get('q') ?? ''
+		searchParams.get('q') ?? '',
 	);
 	// const { isLoading, data, error } = useGetProductsQuery();
 
@@ -35,7 +35,7 @@ const ProductsV2Page = () => {
 			refetchOnReconnect: true,
 
 			// Internet bağlantısı gidip gelince yeniden güncel veriyi refetch et
-		}
+		},
 	);
 
 	const onAddtoCartReduxToolkit = (data: Product) => {
@@ -45,7 +45,7 @@ const ProductsV2Page = () => {
 				name: data.ProductName,
 				quantity: 1,
 				price: data.UnitPrice,
-			})
+			}),
 		);
 		window.alert(`${data.ProductName} sepete eklendi.`);
 
@@ -63,7 +63,7 @@ const ProductsV2Page = () => {
 				setSearchText(value);
 				setSearchParams(value ? { q: value } : {});
 			}, 300),
-		[setSearchParams]
+		[setSearchParams],
 	);
 
 	const cartNavActions = (
@@ -85,7 +85,11 @@ const ProductsV2Page = () => {
 
 	if (isLoading) {
 		return (
-			<ModuleShell title="Products (v2)" techniques={['RTK Query']} actions={cartNavActions}>
+			<ModuleShell
+				title="Products (v2)"
+				techniques={['RTK Query']}
+				actions={cartNavActions}
+			>
 				<p className="text-gray-500">Veri Yükleniyor...</p>
 			</ModuleShell>
 		);
@@ -93,7 +97,11 @@ const ProductsV2Page = () => {
 
 	if (error) {
 		return (
-			<ModuleShell title="Products (v2)" techniques={['RTK Query']} actions={cartNavActions}>
+			<ModuleShell
+				title="Products (v2)"
+				techniques={['RTK Query']}
+				actions={cartNavActions}
+			>
 				<p className="text-red-500">Veri yüklenirken bir hata meydana geldi</p>
 			</ModuleShell>
 		);

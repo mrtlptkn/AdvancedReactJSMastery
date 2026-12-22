@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { Post } from '../../model/post';
 
+// RTK Query
 export const postApi = createApi({
 	reducerPath: 'postApi',
 	baseQuery: fetchBaseQuery({
