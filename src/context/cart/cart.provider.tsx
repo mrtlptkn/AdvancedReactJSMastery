@@ -10,6 +10,26 @@ import type { CartState } from '../../model/cart';
 // useReducer kullanmak, güncelleme mantığını component dışına çıkarıp tek bir yerde (reducer) toplamamızı sağlar.
 // Redux'taki reducer mantığıyla birebir aynıdır, sadece store yerine component local state'i yönetir.
 
+// ÖNEMLİ
+/*
+
+Redux useSelector ile useDispatch Hooklarını birbirinden ayırdığı için. Dispatch ederken ilgili state güncellense bile component render almaz. Componentin render alması için useSelector ile componentin state dinlemesi gerekir. 
+ 
+Fakat ContextAPI kullanırken state ve dispatch işlemlerini aynı nesne üzerinden tek bir context ile sakladığımız için 
+ 
+const values = {
+        cart,
+        addItem,
+        removeItem,
+        clearCart,
+    };
+ 
+bu durumda state güncelleyecek functionda state de useContext hook ile çağırılıdığında ve aynı Context baktığından gereksiz render oluşur.
+
+
+Diğer Gözlem: Eğer Context API ile çalışırken Reduxdaki gibi tek bir provider yapsaydık bu durumda, provider içinde tanımlı olan statelerden herhangi biri değiştiriğinde bu stateleri useContext ile çağıran ne kadar component varsa ilgili state değerini ekranda göstermese bile render olacaktı. Fakat Redux useSelector mantığı ile sadece ilgili state bağlandığından bu gereksiz render durumu tek bir Provider tanımı ile bile mümkün değil. Sırf bu sebeplerin yönetiminin zorluğundan dolayı 1.Eğer Context API kullanılacaksa herbir context ayrılmalı ve kompleks state yönetimlerinde Redux ContextAPı yerine tercih edilmelidir.
+*/
+
 type CartItem = CartState['items'][number];
 
 type CartAction =
@@ -18,14 +38,13 @@ type CartAction =
 	| { type: 'CLEAR_CART' };
 
 function cartReducer(state: CartState, action: CartAction): CartState {
-
 	console.log('cartReducer: action', action);
 
 	switch (action.type) {
 		case 'ADD_ITEM': {
 			const { productId, price, quantity } = action.payload;
 			const existingItem = state.items.find(
-				(item) => item.productId === productId
+				(item) => item.productId === productId,
 			);
 
 			// aynı üründen eklenirse quantity artırılır, yoksa yeni item olarak eklenir.
@@ -33,8 +52,8 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 				? state.items.map((item) =>
 						item.productId === productId
 							? { ...item, quantity: item.quantity + quantity }
-							: item
-				  )
+							: item,
+					)
 				: [...state.items, action.payload];
 
 			return {
@@ -44,13 +63,13 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 		}
 		case 'REMOVE_ITEM': {
 			const itemToRemove = state.items.find(
-				(item) => item.productId === action.payload.productId
+				(item) => item.productId === action.payload.productId,
 			);
 			if (!itemToRemove) return state;
 
 			return {
 				items: state.items.filter(
-					(item) => item.productId !== action.payload.productId
+					(item) => item.productId !== action.payload.productId,
 				),
 				total: state.total - itemToRemove.price * itemToRemove.quantity,
 			};

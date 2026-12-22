@@ -23,6 +23,8 @@ function TopBar({ onMenuClick }: TopBarProps) {
 		AuthContext,
 	) as AuthContextType;
 
+	console.log('top bar rendereing');
+
 	return (
 		<AppBar position="sticky" color="default" sx={{ bgcolor: 'white' }}>
 			<Toolbar sx={{ gap: 1 }}>

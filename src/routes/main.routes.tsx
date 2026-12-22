@@ -10,7 +10,6 @@ const mainRoutes: RouteObject = {
 	path: '',
 	Component: React.lazy(() => import('../layout/main.layout')),
 	children: [
-		
 		{
 			index: true,
 			Component: React.lazy(() => import('../pages/index/home.page')),
@@ -34,7 +33,7 @@ const mainRoutes: RouteObject = {
 				{
 					path: 'v2',
 					Component: React.lazy(
-						() => import('../pages/post/pages/index-v2.page')
+						() => import('../pages/post/pages/index-v2.page'),
 					),
 					loader: async ({ request }) => {
 						// Veri yükleme işlemleri burada yapılabilir
@@ -65,7 +64,7 @@ const mainRoutes: RouteObject = {
 					// useParams ile dinamik route parametresi örneği: /posts/v2/123
 					path: 'v2/:postId',
 					Component: React.lazy(
-						() => import('../pages/post/pages/post-detail.page')
+						() => import('../pages/post/pages/post-detail.page'),
 					),
 				},
 			],
@@ -85,26 +84,30 @@ const mainRoutes: RouteObject = {
 		{
 			// Route Guard örneği: bu layout route altındaki sayfalar sadece giriş yapmış kullanıcılar için açılır.
 			// Giriş yapılmamışsa ProtectedRoute, kullanıcıyı /login'e yönlendirir.
-			Component: React.lazy(() => import('./protected.route')),
+			element: <ProtectedRoute />,
 			children: [
 				{
 					path: 'cart-summary',
 					Component: React.lazy(
-						() => import('../pages/cart/cart.summary.page')
+						() => import('../pages/cart/cart.summary.page'),
 					),
 				},
 				{
 					path: 'cart-summary-v2',
 					Component: React.lazy(
-						() => import('../pages/cart/cart.summary.v2.page')
+						() => import('../pages/cart/cart.summary.v2.page'),
 					),
 				},
 			],
 		},
 		{
 			path: 'protected',
-			element: <ProtectedRoute><div>deneme</div></ProtectedRoute>,
-		}
+			element: (
+				<ProtectedRoute>
+					<div>deneme</div>
+				</ProtectedRoute>
+			),
+		},
 	],
 };
 

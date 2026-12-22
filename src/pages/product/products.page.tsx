@@ -23,9 +23,11 @@ const ProductsPage = () => {
 	const { addItem } = useContext(CartContext) as CartContextType;
 	const dispatch = useDispatch<AppDispatch>();
 	const productState = useSelector(
-		(rootState: RootState) => rootState.productState
+		(rootState: RootState) => rootState.productState,
 	);
 	const navigate = useNavigate();
+
+	console.log('product Page Rendering');
 
 	useEffect(() => {
 		// Product Load From API with Thunk
@@ -34,9 +36,12 @@ const ProductsPage = () => {
 			dispatch(fetchProducts());
 		} else {
 			// her 5 dakikalık periodda güncel veriyi çek
-			setInterval(() => {
-				dispatch(fetchProducts());
-			}, 1000 * 60 * 5);
+			setInterval(
+				() => {
+					dispatch(fetchProducts());
+				},
+				1000 * 60 * 5,
+			);
 		}
 	}, []);
 
@@ -82,7 +87,7 @@ const ProductsPage = () => {
 				name: data.ProductName,
 				quantity: 1,
 				price: data.UnitPrice,
-			})
+			}),
 		);
 		window.alert(`${data.ProductName} sepete eklendi.`);
 
@@ -125,7 +130,9 @@ const ProductsPage = () => {
 				techniques={['Redux Toolkit Thunk', 'Context API']}
 				actions={cartNavActions}
 			>
-				<p className="text-red-500">Ürünler yüklenirken bir hata meydana geldi</p>
+				<p className="text-red-500">
+					Ürünler yüklenirken bir hata meydana geldi
+				</p>
 			</ModuleShell>
 		);
 	}

@@ -10,8 +10,9 @@ import CartSummary from './components/cart.summary';
 function CartSummaryPage() {
 	// yaptığımız şey context içindeki state ve methodlara erişmek. ve güncel state i kullanmak.
 	const { cart, clearCart, removeItem } = useContext(
-		CartContext
+		CartContext,
 	) as CartContextType;
+
 
 	return (
 		<CartSummary
